@@ -1,1 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MIS Chapter 5 Study Guide</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0B0E14;
+            --surface: #161B22;
+            --accent: #58A6FF;
+            --text-main: #E6EDF3;
+            --text-dim: #8B949E;
+            --correct: #238636;
+            --wrong: #DA3633;
+            --border: #30363D;
+        }
 
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Lexend', sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        nav {
+            width: 260px;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            padding: 2rem 1.5rem;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        nav h1 {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            color: var(--accent);
+        }
+
+        .nav-btn {
+            display: block;
+            width: 100%;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: left;
+            transition: 0.3s;
+        }
+
+        .nav-btn.active {
+            background: var(--accent);
+            color: var(--bg);
+            border-color: var(--accent);
+        }
+
+        main {
+            margin-left: 260px;
+            padding: 3rem;
+            width: 100%;
+            max-width: 1100px;
+        }
+
+        .section { display: none; }
+        .section.active { display: block; }
+
+        .search-bar {
+            width: 100%;
+            padding: 1rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: white;
+            margin-bottom: 2rem;
+        }
+
+        .vocab-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .vocab-card h3 {
+            color: var(--accent);
+            margin-bottom: 1rem;
+            font-size: 1.4rem;
+        }
+
+        .label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            display: block;
+            margin-top: 1rem;
+        }
+
+        .example-box {
+            background: rgba(88, 166, 255, 0.05);
+            border-left: 3px solid var(--accent);
+            padding: 1rem;
+            margin-top: 1rem;
+            font-style: italic;
+        }
+
+        .q-card {
+            background: var(--surface);
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            border: 1px solid var(--border);
+        }
+
+        .q-number {
+            color: var(--accent);
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .scenario {
+            line-height: 1.65;
+            margin-bottom: 1rem;
+            color: var(--text-main);
+        }
+
+        .question-line {
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .option {
+            display: block;
+            width: 100%;
+            padding: 1rem;
+            margin-top: 0.6rem;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            border-radius: 6px;
+            cursor: pointer;
+            text-align: left;
+            transition: 0.2s;
+        }
+
+        .option:hover {
+            border-color: var(--accent);
+        }
+
+        .option.correct {
+            background: var(--correct);
+            border-color: var(--correct);
+        }
+
+        .option.wrong {
+            background: var(--wrong);
+            border-color: var(--wrong);
+        }
+
+        .answer-block {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 6px;
+            display: none;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            border: 1px solid var(--border);
+        }
+
+        .answer-block strong {
+            color: var(--accent);
+        }
+
+        @media (max-width: 768px) {
+            nav {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+
+            main {
+                margin-left: 0;
+                padding: 1.5rem;
+            }
+
+            body {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <h1>MIS Chapter 5</h1>
+    <button class="nav-btn active" onclick="showTab('vocab', this)">Terms</button>
+    <button class="nav-btn" onclick="showTab('quiz', this)">Practice Quiz</button>
+    <div style="margin-top: 2rem; font-size: 0.8rem; color: var(--text-dim); line-height: 1.5;">
+        Focus: supply chains, logistics, retail tech, POS systems, RFID, and channel strategy.
+    </div>
+</nav>
+
+<main>
+    <section id="vocab" class="section active">
+        <input type="text" class="search-bar" id="search" placeholder="Search Chapter 5 terms..." onkeyup="filterVocab()">
+        <div id="vocab-container"></div>
+    </section>
+
+    <section id="quiz" class="section">
+        <div id="quiz-container"></div>
+    </section>
+</main>
+
+<script>
+const vocabData = [
+    {
+        term: "Bullwhip effect",
+        exact: "A supply chain phenomenon where small changes in customer demand cause larger and larger fluctuations in orders upstream.",
+        simple: "Small demand changes turn into big swings in orders across the supply chain.",
+        example: "A small increase in store demand leads suppliers to overproduce due to overreaction."
+    },
+    {
+        term: "Core competency",
+        exact: "A firm’s key strength or capability that provides value and is difficult for competitors to copy.",
+        simple: "What a company does best that gives it an advantage.",
+        example: "Amazon’s logistics and fulfillment speed are core competencies."
+    },
+    {
+        term: "Disintermediation",
+        exact: "The removal of intermediaries from a supply chain, allowing producers to sell directly to customers.",
+        simple: "Cutting out the middleman.",
+        example: "A brand selling directly through its website instead of retail stores."
+    },
+    {
+        term: "Distributor",
+        exact: "An intermediary that helps move products from manufacturers to retailers or customers.",
+        simple: "A middle party that delivers products from makers to sellers.",
+        example: "A distributor delivers beverages from factories to grocery stores."
+    },
+    {
+        term: "Logistics",
+        exact: "The management of the flow of goods, information, and resources through a supply chain.",
+        simple: "How products move from suppliers to customers.",
+        example: "Shipping, warehousing, and delivery planning are all logistics."
+    },
+    {
+        term: "Omnichannel",
+        exact: "A strategy that integrates multiple sales and communication channels to provide a seamless customer experience.",
+        simple: "Selling across many channels in a connected way.",
+        example: "Buying online and picking up in-store is part of an omnichannel strategy."
+    },
+    {
+        term: "Point-of-sale (POS) system",
+        exact: "A system used to process transactions and capture sales data at the time and place of purchase.",
+        simple: "The system used to record and process a sale.",
+        example: "A store checkout register that tracks purchases is a POS system."
+    },
+    {
+        term: "RFID",
+        exact: "Radio-frequency identification technology used to track items using tags and wireless signals.",
+        simple: "A way to track items using radio signals.",
+        example: "Retailers use RFID tags to track inventory in real time."
+    },
+    {
+        term: "Vertical integration",
+        exact: "A strategy where a firm expands into multiple stages of its supply chain.",
+        simple: "When a company controls more parts of its supply chain.",
+        example: "A company making its own products and selling them directly is vertically integrated."
+    }
+];
+
+const quizData = [
+    {
+        scenario: "A small increase in demand for sneakers at retail stores leads to much larger orders placed by distributors, and even bigger production increases by manufacturers. Soon, warehouses are overstocked, and companies are left with excess inventory. Managers realize that small demand signals are getting amplified across the supply chain.",
+        question: "Which concept BEST explains this problem?",
+        options: [
+            "A. Logistics because goods are moving inefficiently",
+            "B. Bullwhip effect because demand changes are amplified up the supply chain",
+            "C. Distributor because middlemen are involved",
+            "D. RFID because inventory tracking is inaccurate"
+        ],
+        correct: 1,
+        explanation: "B is correct because the bullwhip effect describes how small demand changes lead to larger fluctuations upstream. A is wrong because logistics refers to movement of goods, not demand amplification. C is wrong because distributors are part of the chain, but not the cause of this effect. D is wrong because tracking may help, but the core issue is demand distortion."
+    },
+    {
+        scenario: "A clothing brand decides to stop selling through department stores and instead launches its own website and retail locations. This allows the company to control pricing, branding, and customer relationships more directly. The move removes several middle players from the supply chain.",
+        question: "Which concept BEST describes this decision?",
+        options: [
+            "A. Vertical integration because the firm is expanding across supply chain stages",
+            "B. Disintermediation because the firm is removing intermediaries",
+            "C. Omnichannel because the firm is using multiple channels",
+            "D. Core competency because the firm is focusing on its strengths"
+        ],
+        correct: 1,
+        explanation: "B is correct because disintermediation means removing middlemen from the supply chain. A is related but broader; vertical integration includes expanding control, but the key focus here is removing intermediaries. C is wrong because omnichannel refers to integrating channels, not eliminating them. D is wrong because the scenario is not focused on strengths, but on restructuring the supply chain."
+    },
+    {
+        scenario: "A retail chain installs systems that automatically record every sale, track inventory levels, and send real-time updates to managers. This helps them restock faster and understand buying patterns. The system operates at checkout when customers pay for their items.",
+        question: "Which concept BEST describes the system being used?",
+        options: [
+            "A. RFID because items are tracked wirelessly",
+            "B. POS system because it records transactions at the point of purchase",
+            "C. Logistics because it manages product flow",
+            "D. Distributor because it connects suppliers to stores"
+        ],
+        correct: 1,
+        explanation: "B is correct because a POS system records sales at the time of purchase and tracks transaction data. A is wrong because RFID tracks items wirelessly, but the scenario focuses on checkout systems. C is wrong because logistics is broader supply chain movement. D is wrong because a distributor is a middle entity, not a system."
+    },
+    {
+        scenario: "A large retailer uses technology that allows it to track inventory automatically as products move through warehouses and stores. Each item has a small tag that sends signals to scanners, helping the company know exactly where products are at all times without manual counting.",
+        question: "Which concept BEST explains this technology?",
+        options: [
+            "A. RFID because it uses radio signals to track items",
+            "B. POS system because it records sales transactions",
+            "C. Omnichannel because it connects online and offline stores",
+            "D. Bullwhip effect because it improves demand forecasting"
+        ],
+        correct: 0,
+        explanation: "A is correct because RFID uses radio-frequency tags to track items automatically. B is wrong because POS systems track sales, not item location. C is wrong because omnichannel refers to customer experience across channels. D is wrong because the bullwhip effect is about demand fluctuations, not tracking technology."
+    },
+    {
+        scenario: "A company allows customers to shop online, pick up in-store, return items through mail, and interact with customer service through multiple connected platforms. The experience feels consistent no matter how the customer interacts with the brand.",
+        question: "Which concept BEST describes this strategy?",
+        options: [
+            "A. Logistics because products are moving through the supply chain",
+            "B. Omnichannel because the firm integrates multiple customer touchpoints seamlessly",
+            "C. Vertical integration because the firm controls its supply chain",
+            "D. Core competency because the firm excels at operations"
+        ],
+        correct: 1,
+        explanation: "B is correct because omnichannel refers to integrating multiple channels into a seamless customer experience. A is wrong because logistics focuses on movement of goods. C is wrong because vertical integration is about supply chain ownership. D is wrong because while it may be a strength, the concept being tested is channel integration."
+    }
+];
+
+function showTab(id, el) {
+    document.querySelectorAll('.section').forEach(section => section.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    el.classList.add('active');
+}
+
+function renderVocab() {
+    const container = document.getElementById('vocab-container');
+    container.innerHTML = vocabData.map(item => `
+        <div class="vocab-card">
+            <h3>${item.term}</h3>
+            <span class="label">Exact Definition</span>
+            <p>${item.exact}</p>
+            <span class="label">Simple Definition</span>
+            <p>${item.simple}</p>
+            <div class="example-box">
+                <span class="label" style="margin-top:0">Example</span>
+                ${item.example}
+            </div>
+        </div>
+    `).join('');
+}
+
+function filterVocab() {
+    const query = document.getElementById('search').value.toLowerCase();
+    const cards = document.querySelectorAll('.vocab-card');
+    cards.forEach(card => {
+        card.style.display = card.innerText.toLowerCase().includes(query) ? 'block' : 'none';
+    });
+}
+
+function renderQuiz() {
+    const container = document.getElementById('quiz-container');
+    container.innerHTML = quizData.map((item, i) => `
+        <div class="q-card" id="q${i}">
+            <div class="q-number">${i + 1}.</div>
+            <p class="scenario">${item.scenario}</p>
+            <p class="question-line">${item.question}</p>
+            ${item.options.map((opt, oi) => `
+                <button class="option" onclick="checkAnswer(${i}, ${oi})">${opt}</button>
+            `).join('')}
+            <div class="answer-block" id="exp${i}">
+                <p><strong>Correct answer:</strong> ${String.fromCharCode(65 + item.correct)}</p>
+                <p><strong>Explanation:</strong> ${item.explanation}</p>
+            </div>
+        </div>
+    `).join('');
+}
+
+function checkAnswer(qIdx, oIdx) {
+    const q = quizData[qIdx];
+    const card = document.getElementById(`q${qIdx}`);
+    const options = card.querySelectorAll('.option');
+    const exp = document.getElementById(`exp${qIdx}`);
+
+    options.forEach(btn => btn.disabled = true);
+
+    if (oIdx === q.correct) {
+        options[oIdx].classList.add('correct');
+        exp.style.background = "rgba(35, 134, 54, 0.12)";
+    } else {
+        options[oIdx].classList.add('wrong');
+        options[q.correct].classList.add('correct');
+        exp.style.background = "rgba(218, 54, 51, 0.12)";
+    }
+
+    exp.style.display = "block";
+}
+
+renderVocab();
+renderQuiz();
+</script>
+
+</body>
+</html>
